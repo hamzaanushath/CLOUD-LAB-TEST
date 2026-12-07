@@ -1,4 +1,4 @@
-package lk.ousl.api.demo;
+package lk.ousl.api;
 
 import java.util.List;
 
@@ -10,9 +10,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
+import lk.ousl.api.controller.StudentController;
+import lk.ousl.api.model.Student;
+import lk.ousl.api.service.StudentService;
+
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -22,18 +25,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(StudentApplication.class)
+@WebMvcTest(StudentController.class)
 class StudentApplicationTests {
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private StudentRepository repository;
+	private StudentService studentService;
 
 	@Test
 	void getStudentsReturnsAllStudents() throws Exception {
-		when(repository.findAll()).thenReturn(List.of(new Student("Anushath", "Cloud Computing")));
+		when(studentService.getStudents()).thenReturn(List.of(new Student("Anushath", "Cloud Computing")));
 
 		mockMvc.perform(get("/api/students"))
 				.andExpect(status().isOk())
@@ -43,7 +46,7 @@ class StudentApplicationTests {
 
 	@Test
 	void postStudentSavesAndReturnsStudent() throws Exception {
-		when(repository.save(any(Student.class))).thenReturn(new Student("Anushath", "Cloud Computing"));
+		when(studentService.addStudent(any(Student.class))).thenReturn(new Student("Anushath", "Cloud Computing"));
 
 		mockMvc.perform(post("/api/students")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -61,7 +64,7 @@ class StudentApplicationTests {
 				.andExpect(status().isBadRequest())
 				.andExpect(result -> assertFieldError(result.getResolvedException(), "name"));
 
-		verify(repository, never()).save(any());
+		verify(studentService, never()).addStudent(any());
 	}
 
 	@Test
@@ -72,7 +75,7 @@ class StudentApplicationTests {
 				.andExpect(status().isBadRequest())
 				.andExpect(result -> assertFieldError(result.getResolvedException(), "course"));
 
-		verify(repository, never()).save(any());
+		verify(studentService, never()).addStudent(any());
 	}
 
 	private static void assertFieldError(Exception exception, String field) {
