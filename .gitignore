@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+.DS_Store
+.github/.DS_Store
+student-management/.DS_Store
+student-management/src/.DS_Store
+student-management/src/main/.DS_Store
+student-management/src/main/java/.DS_Store
+student-management/src/main/java/lk/.DS_Store
+student-management/src/main/java/lk/ousl/.DS_Store
+student-management/.DS_Store
