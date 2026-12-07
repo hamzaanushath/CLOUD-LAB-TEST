@@ -4,8 +4,8 @@ server:
 spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:5432/ousldb?sslmode=prefer
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:ousl121445}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
