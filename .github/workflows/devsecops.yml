@@ -1,4 +1,4 @@
-name: AWS DevSecOps Pipeline
+name: AWS LAB-TEST DevSecOps Pipeline
 
 on:
   workflow_dispatch:
