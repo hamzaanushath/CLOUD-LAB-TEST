@@ -28,7 +28,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn verify sonar:sonar -Dsonar.projectKey=ousl-student-service || true
+        run: mvn verify sonar:sonar -Dsonar.organization=hamzaanushath -Dsonar.projectKey=hamzaanushath_CLOUD-LAB-TEST || true
 
       - name: Build Container
         run: docker build --provenance=false -t ousl-student-api:${{ github.sha }} .

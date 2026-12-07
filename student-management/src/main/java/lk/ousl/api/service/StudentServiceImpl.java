@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import lk.ousl.api.dto.StudentRequest;
 import lk.ousl.api.model.Student;
 import lk.ousl.api.repository.StudentRepository;
 
@@ -21,7 +22,7 @@ public class StudentServiceImpl implements StudentService {
 	}
 
 	@Override
-	public Student addStudent(Student student) {
-		return repository.save(student);
+	public Student addStudent(StudentRequest request) {
+		return repository.save(new Student(request.getName(), request.getCourse()));
 	}
 }

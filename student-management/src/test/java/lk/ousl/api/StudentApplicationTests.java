@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import lk.ousl.api.controller.StudentController;
+import lk.ousl.api.dto.StudentRequest;
 import lk.ousl.api.model.Student;
 import lk.ousl.api.service.StudentService;
 
@@ -46,7 +47,7 @@ class StudentApplicationTests {
 
 	@Test
 	void postStudentSavesAndReturnsStudent() throws Exception {
-		when(studentService.addStudent(any(Student.class))).thenReturn(new Student("Anushath", "Cloud Computing"));
+		when(studentService.addStudent(any(StudentRequest.class))).thenReturn(new Student("Anushath", "Cloud Computing"));
 
 		mockMvc.perform(post("/api/students")
 						.contentType(MediaType.APPLICATION_JSON)

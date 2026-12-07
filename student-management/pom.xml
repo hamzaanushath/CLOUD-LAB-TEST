@@ -28,7 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
-		<sonar.projectKey>ousl-student-service</sonar.projectKey>
+		<sonar.organization>hamzaanushath</sonar.organization>
+		<sonar.projectKey>hamzaanushath_CLOUD-LAB-TEST</sonar.projectKey>
 	</properties>
 	<dependencies>
 		<dependency>

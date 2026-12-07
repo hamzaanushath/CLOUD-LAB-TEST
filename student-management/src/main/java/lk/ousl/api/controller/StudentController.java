@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import lk.ousl.api.dto.StudentRequest;
 import lk.ousl.api.model.Student;
 import lk.ousl.api.service.StudentService;
 
@@ -27,7 +28,7 @@ public class StudentController {
 	}
 
 	@PostMapping
-	public Student addStudent(@Valid @RequestBody Student student) {
-		return studentService.addStudent(student);
+	public Student addStudent(@Valid @RequestBody StudentRequest request) {
+		return studentService.addStudent(request);
 	}
 }
