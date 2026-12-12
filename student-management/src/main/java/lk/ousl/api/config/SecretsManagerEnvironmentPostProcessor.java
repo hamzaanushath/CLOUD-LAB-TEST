@@ -38,8 +38,7 @@ public class SecretsManagerEnvironmentPostProcessor implements EnvironmentPostPr
 					.region(REGION)
 					.credentialsProvider(StaticCredentialsProvider.create(awsCredentials))
 					.build()) {
-				environment.getPropertySources().addFirst(
-						new MapPropertySource("aws-secrets", credentialsFrom(secretValue(database, dbSecretId))));
+				apply(environment, credentialsFrom(secretValue(database, dbSecretId)));
 			}
 		}
 	}
@@ -62,6 +61,12 @@ public class SecretsManagerEnvironmentPostProcessor implements EnvironmentPostPr
 			return AwsBasicCredentials.create(accessKey, secretKey);
 		}
 		return AwsSessionCredentials.create(accessKey, secretKey, sessionToken);
+	}
+
+	static void apply(ConfigurableEnvironment environment, Map<String, Object> credentials) {
+		environment.getPropertySources().addFirst(new MapPropertySource("aws-secrets", credentials));
+		System.setProperty("spring.datasource.username", String.valueOf(credentials.get("spring.datasource.username")));
+		System.setProperty("spring.datasource.password", String.valueOf(credentials.get("spring.datasource.password")));
 	}
 
 	static Map<String, Object> credentialsFrom(String secretJson) {

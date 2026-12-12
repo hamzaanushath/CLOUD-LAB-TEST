@@ -68,6 +68,25 @@ class SecretsManagerEnvironmentPostProcessorTest {
 	}
 
 	@Test
+	void applyOverridesDatasourceUsername() {
+		ConfigurableEnvironment environment = new StandardEnvironment();
+		Map<String, Object> credentials = Map.of(
+				"DB_USER", "student_user",
+				"DB_PASSWORD", "secret-value",
+				"spring.datasource.username", "student_user",
+				"spring.datasource.password", "secret-value");
+
+		try {
+			SecretsManagerEnvironmentPostProcessor.apply(environment, credentials);
+			assertEquals("student_user", environment.getProperty("spring.datasource.username"));
+			assertEquals("student_user", System.getProperty("spring.datasource.username"));
+		} finally {
+			System.clearProperty("spring.datasource.username");
+			System.clearProperty("spring.datasource.password");
+		}
+	}
+
+	@Test
 	void skipsSecretsManagerWhenDisabled() {
 		ConfigurableEnvironment environment = new StandardEnvironment();
 		environment.getPropertySources().addFirst(
