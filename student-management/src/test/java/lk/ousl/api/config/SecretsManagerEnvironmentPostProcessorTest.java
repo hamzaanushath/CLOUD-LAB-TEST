@@ -24,6 +24,8 @@ class SecretsManagerEnvironmentPostProcessorTest {
 
 		assertEquals("student_user", credentials.get("DB_USER"));
 		assertEquals("secret-value", credentials.get("DB_PASSWORD"));
+		assertEquals("student_user", credentials.get("spring.datasource.username"));
+		assertEquals("secret-value", credentials.get("spring.datasource.password"));
 	}
 
 	@Test

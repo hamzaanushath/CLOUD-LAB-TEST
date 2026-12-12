@@ -29,14 +29,17 @@ public class SecretsManagerEnvironmentPostProcessor implements EnvironmentPostPr
 			return;
 		}
 
+		String awsSecretId = environment.getProperty("APP_AWS_CREDENTIALS_SECRET", AWS_SECRET_ID);
+		String dbSecretId = environment.getProperty("DB_CREDENTIALS_SECRET", DB_SECRET_ID);
+
 		try (SecretsManagerClient bootstrap = SecretsManagerClient.builder().region(REGION).build()) {
-			AwsCredentials awsCredentials = awsCredentialsFrom(secretValue(bootstrap, AWS_SECRET_ID));
+			AwsCredentials awsCredentials = awsCredentialsFrom(secretValue(bootstrap, awsSecretId));
 			try (SecretsManagerClient database = SecretsManagerClient.builder()
 					.region(REGION)
 					.credentialsProvider(StaticCredentialsProvider.create(awsCredentials))
 					.build()) {
 				environment.getPropertySources().addFirst(
-						new MapPropertySource("aws-secrets", credentialsFrom(secretValue(database, DB_SECRET_ID))));
+						new MapPropertySource("aws-secrets", credentialsFrom(secretValue(database, dbSecretId))));
 			}
 		}
 	}
@@ -73,6 +76,8 @@ public class SecretsManagerEnvironmentPostProcessor implements EnvironmentPostPr
 		Map<String, Object> credentials = new HashMap<>();
 		credentials.put("DB_USER", username);
 		credentials.put("DB_PASSWORD", password);
+		credentials.put("spring.datasource.username", username);
+		credentials.put("spring.datasource.password", password);
 		return credentials;
 	}
 
