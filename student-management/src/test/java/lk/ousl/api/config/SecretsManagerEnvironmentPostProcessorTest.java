@@ -8,6 +8,9 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
+
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
@@ -30,6 +33,30 @@ class SecretsManagerEnvironmentPostProcessorTest {
 
 		assertEquals("student_user", credentials.get("DB_USER"));
 		assertEquals("secret-value", credentials.get("DB_PASSWORD"));
+	}
+
+	@Test
+	void readsAwsKeysFromSecretJson() {
+		AwsBasicCredentials credentials = (AwsBasicCredentials) SecretsManagerEnvironmentPostProcessor.awsCredentialsFrom(
+				"{\"AWS_ACCESS_KEY_ID\":\"AKIAEXAMPLE\",\"AWS_SECRET_ACCESS_KEY\":\"secret-key\"}");
+
+		assertEquals("AKIAEXAMPLE", credentials.accessKeyId());
+		assertEquals("secret-key", credentials.secretAccessKey());
+	}
+
+	@Test
+	void readsTemporaryAwsKeysFromSecretJson() {
+		AwsSessionCredentials credentials = (AwsSessionCredentials) SecretsManagerEnvironmentPostProcessor.awsCredentialsFrom(
+				"{\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"secret-key\",\"sessionToken\":\"token\"}");
+
+		assertEquals("AKIAEXAMPLE", credentials.accessKeyId());
+		assertEquals("token", credentials.sessionToken());
+	}
+
+	@Test
+	void rejectsSecretWithoutAwsKeys() {
+		assertThrows(IllegalStateException.class,
+				() -> SecretsManagerEnvironmentPostProcessor.awsCredentialsFrom("{\"username\":\"student_user\"}"));
 	}
 
 	@Test

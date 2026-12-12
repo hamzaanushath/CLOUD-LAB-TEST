@@ -8,6 +8,10 @@ import org.springframework.boot.env.EnvironmentPostProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.AwsCredentials;
+import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import tools.jackson.databind.JsonNode;
@@ -15,7 +19,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 public class SecretsManagerEnvironmentPostProcessor implements EnvironmentPostProcessor {
 
-	static final String SECRET_ID = "ousldb_credentials";
+	static final String AWS_SECRET_ID = "app_aws_credentials";
+	static final String DB_SECRET_ID = "ousldb_credentials";
 	static final Region REGION = Region.AP_SOUTHEAST_2;
 
 	@Override
@@ -24,10 +29,36 @@ public class SecretsManagerEnvironmentPostProcessor implements EnvironmentPostPr
 			return;
 		}
 
-		try (SecretsManagerClient client = SecretsManagerClient.builder().region(REGION).build()) {
-			String secret = client.getSecretValue(request -> request.secretId(SECRET_ID)).secretString();
-			environment.getPropertySources().addFirst(new MapPropertySource("aws-secrets", credentialsFrom(secret)));
+		try (SecretsManagerClient bootstrap = SecretsManagerClient.builder().region(REGION).build()) {
+			AwsCredentials awsCredentials = awsCredentialsFrom(secretValue(bootstrap, AWS_SECRET_ID));
+			try (SecretsManagerClient database = SecretsManagerClient.builder()
+					.region(REGION)
+					.credentialsProvider(StaticCredentialsProvider.create(awsCredentials))
+					.build()) {
+				environment.getPropertySources().addFirst(
+						new MapPropertySource("aws-secrets", credentialsFrom(secretValue(database, DB_SECRET_ID))));
+			}
 		}
+	}
+
+	private static String secretValue(SecretsManagerClient client, String secretId) {
+		return client.getSecretValue(request -> request.secretId(secretId)).secretString();
+	}
+
+	static AwsCredentials awsCredentialsFrom(String secretJson) {
+		JsonNode secret = JsonMapper.builder().build().readTree(secretJson);
+		String accessKey = firstText(secret, "AWS_ACCESS_KEY_ID", "accessKeyId");
+		String secretKey = firstText(secret, "AWS_SECRET_ACCESS_KEY", "secretAccessKey");
+		if (accessKey == null || secretKey == null) {
+			throw new IllegalStateException(
+					"Secret " + AWS_SECRET_ID + " must contain AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY");
+		}
+
+		String sessionToken = firstText(secret, "AWS_SESSION_TOKEN", "sessionToken");
+		if (sessionToken == null) {
+			return AwsBasicCredentials.create(accessKey, secretKey);
+		}
+		return AwsSessionCredentials.create(accessKey, secretKey, sessionToken);
 	}
 
 	static Map<String, Object> credentialsFrom(String secretJson) {
@@ -36,7 +67,7 @@ public class SecretsManagerEnvironmentPostProcessor implements EnvironmentPostPr
 		String password = firstText(secret, "DB_PASSWORD", "password");
 		if (username == null || password == null) {
 			throw new IllegalStateException(
-					"Secret " + SECRET_ID + " must contain DB_USER and DB_PASSWORD");
+					"Secret " + DB_SECRET_ID + " must contain DB_USER and DB_PASSWORD");
 		}
 
 		Map<String, Object> credentials = new HashMap<>();
