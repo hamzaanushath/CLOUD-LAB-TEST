@@ -1,11 +1,16 @@
 package lk.ousl.api.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.SpringApplication;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
 
 class SecretsManagerEnvironmentPostProcessorTest {
 
@@ -19,8 +24,28 @@ class SecretsManagerEnvironmentPostProcessorTest {
 	}
 
 	@Test
+	void readsAlternateCredentialNames() {
+		Map<String, Object> credentials = SecretsManagerEnvironmentPostProcessor.credentialsFrom(
+				"{\"DB_USER\":\" \",\"username\":\"student_user\",\"password\":\"secret-value\"}");
+
+		assertEquals("student_user", credentials.get("DB_USER"));
+		assertEquals("secret-value", credentials.get("DB_PASSWORD"));
+	}
+
+	@Test
 	void rejectsSecretWithoutCredentials() {
 		assertThrows(IllegalStateException.class,
 				() -> SecretsManagerEnvironmentPostProcessor.credentialsFrom("{\"host\":\"localhost\"}"));
+	}
+
+	@Test
+	void skipsSecretsManagerWhenDisabled() {
+		ConfigurableEnvironment environment = new StandardEnvironment();
+		environment.getPropertySources().addFirst(
+				new MapPropertySource("test", Map.of("aws.secretsmanager.enabled", "false")));
+
+		new SecretsManagerEnvironmentPostProcessor().postProcessEnvironment(environment, new SpringApplication());
+
+		assertNull(environment.getPropertySources().get("aws-secrets"));
 	}
 }
