@@ -1,0 +1,12 @@
+spring:
+  config:
+    import:
+      - "aws-secretsmanager:${DB_CREDENTIALS_SECRET:ousldb_credentials}"
+      - "aws-secretsmanager:${APP_AWS_CREDENTIALS_SECRET:app_aws_credentials}"
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:ap-southeast-2}
+  datasource:
+    username: ${username}
+    password: ${password}
